@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: timeseries-predictor
+  namespace: timeseries-predictor
+  labels:
+    app: timeseries-predictor
+    version: v1
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: timeseries-predictor
+  template:
+    metadata:
+      labels:
+        app: timeseries-predictor
+        version: v1
+    spec:
+      containers:
+      - name: timeseries-predictor
+        image: timeseries-predictor:latest
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: openai-secret
+              key: openai-api-key
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "500m"
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1001
+          runAsGroup: 1001
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+      securityContext:
+        fsGroup: 1001
+      restartPolicy: Always

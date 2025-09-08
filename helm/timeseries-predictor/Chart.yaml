@@ -1,0 +1,21 @@
+apiVersion: v2
+name: timeseries-predictor
+description: A Helm chart for Go Time Series Predictor with LangChain
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+keywords:
+  - timeseries
+  - prediction
+  - langchain
+  - golang
+  - ai
+  - ml
+home: https://github.com/your-org/timeseries-predictor
+sources:
+  - https://github.com/your-org/timeseries-predictor
+maintainers:
+  - name: Your Name
+    email: your.email@example.com
+annotations:
+  category: Analytics

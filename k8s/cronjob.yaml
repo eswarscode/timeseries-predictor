@@ -1,0 +1,49 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: timeseries-predictor-cronjob
+  namespace: timeseries-predictor
+  labels:
+    app: timeseries-predictor
+    component: cronjob
+spec:
+  schedule: "0 */6 * * *"  # Run every 6 hours
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: timeseries-predictor
+            component: cronjob
+        spec:
+          containers:
+          - name: timeseries-predictor
+            image: timeseries-predictor:latest
+            imagePullPolicy: IfNotPresent
+            env:
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: openai-secret
+                  key: openai-api-key
+            resources:
+              requests:
+                memory: "64Mi"
+                cpu: "100m"
+              limits:
+                memory: "256Mi"
+                cpu: "500m"
+            securityContext:
+              runAsNonRoot: true
+              runAsUser: 1001
+              runAsGroup: 1001
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                - ALL
+          restartPolicy: OnFailure
+          securityContext:
+            fsGroup: 1001
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1

@@ -1,0 +1,44 @@
+{{- if .Values.cronjob.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "timeseries-predictor.fullname" . }}-cronjob
+  labels:
+    {{- include "timeseries-predictor.labels" . | nindent 4 }}
+    component: cronjob
+spec:
+  schedule: {{ .Values.cronjob.schedule | quote }}
+  successfulJobsHistoryLimit: {{ .Values.cronjob.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ .Values.cronjob.failedJobsHistoryLimit }}
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            {{- include "timeseries-predictor.labels" . | nindent 12 }}
+            component: cronjob
+        spec:
+          restartPolicy: {{ .Values.cronjob.restartPolicy }}
+          securityContext:
+            {{- toYaml .Values.podSecurityContext | nindent 12 }}
+          containers:
+          - name: {{ .Chart.Name }}
+            securityContext:
+              {{- toYaml .Values.securityContext | nindent 14 }}
+            image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+            imagePullPolicy: {{ .Values.image.pullPolicy }}
+            env:
+              - name: OPENAI_API_KEY
+                valueFrom:
+                  secretKeyRef:
+                    name: {{ .Values.openai.secretName }}
+                    key: {{ .Values.openai.secretKey }}
+              - name: LOG_LEVEL
+                value: {{ .Values.app.logLevel | quote }}
+              - name: LOOKBACK_WINDOW
+                value: {{ .Values.app.lookbackWindow | quote }}
+              - name: PREDICTION_STEPS
+                value: {{ .Values.app.predictionSteps | quote }}
+            resources:
+              {{- toYaml .Values.resources | nindent 14 }}
+{{- end }}
